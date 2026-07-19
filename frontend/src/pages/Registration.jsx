@@ -5,8 +5,10 @@ import { useNavigate } from 'react-router-dom'
 import { IoEyeOutline } from "react-icons/io5";
 import { IoEyeSharp } from "react-icons/io5";
 import { authDataContext } from '../context/authContext';
-
+import {signInWithPopup} from "firebase/auth"
 import axios from "axios"
+import { provider,auth } from '../utils/Firebase';
+import { userDataContext } from '../context/userContext';
 const Registration = () => {
 let {serverURL}=useContext(authDataContext)
 
@@ -17,19 +19,42 @@ let [show,setShow]=useState(false)
 let [name,setName]=useState("")
 let [email,setEmail]=useState("")
 let [password,setPassword]=useState("")
-
+let {getUser}=useContext(userDataContext)
 const handleSignup=async(e)=>{
 
     e.preventDefault()
 console.log(serverURL)
     try {
 
-        const result=await axios.post(serverURL + '/api/auth/registration',{
-           name,email,password 
-        },{withCredentials:true})
-console.log(result.data)
+        const result=await axios.post(serverURL + '/api/auth/registration'
+            ,{name,email,password },{withCredentials:true})
+
+           await getUser()
+            navigate('/')
     } catch (error) {
         console.log("error while registering:",error)
+    }
+}
+
+
+const googleSignup=async ()=>{
+    try {
+        const response=await signInWithPopup(auth,provider)
+        let user=response.user
+        let name=user.displayName
+        let email=user.email
+
+        let result= await axios.post(serverURL+'/api/auth/googleLogin',{name,email},
+            {withCredentials:true})
+        
+        console.log(result.data)
+      
+
+        await  getUser()
+        navigate('/')
+ 
+    } catch (error) {
+        console.log("error while signup with google:",error)
     }
 }
 
@@ -54,7 +79,8 @@ backdrop-blur-2xl rounded-lg shadow-lg flex items-center justify-center'>
 
     <form action="" className='w-[90%] p-8 flex flex-col items-center' onSubmit={handleSignup}>
 
-<div className='w-[90%] h-[50px] bg-[#42656cae] rounded-lg shadow-lg flex items-center justify-center gap-[10px] py-[10px] cursor-pointer mb-3'>
+<div className='w-[90%] h-[50px] bg-[#42656cae] rounded-lg shadow-lg flex items-center justify-center gap-[10px] py-[10px] cursor-pointer mb-3'
+onClick={googleSignup}>
     <img className='w-[30px] h-[30px]   object-cover  rounded-full ' src={google} alt="" /> Registration with Google
 </div>
 

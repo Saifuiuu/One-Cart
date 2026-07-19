@@ -5,6 +5,8 @@ import { connectDb } from "./config/db.js"
 import cookieParser from "cookie-parser"
 import authRoutes from "./route/authRoutes.js"
 import cors from "cors"
+import userRoutes from "./route/userRoutes.js"
+import isAuth from "./middleware/isAuth.js"
 dotnev.config()
 let port=process.env.PORT
 
@@ -16,7 +18,7 @@ app.use(cors({
     credentials:true
 }))
 app.use("/api/auth",authRoutes)
-
+app.use("/api/user",userRoutes)
 
 app.listen(port,async()=>{
    await connectDb()

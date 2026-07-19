@@ -1,9 +1,10 @@
 import React from 'react'
+import Navbar from '../components/Navbar'
 
 const Home = () => {
   return (
-    <div>
-      <h1 className='text-red-500 '>Home page</h1>
+    <div className='min-h-screen w-screen bg-gradient-to-l [#141414] to-[#0c2025]'>
+      
     </div>
   )
 }
